@@ -111,7 +111,7 @@ Optional, off by default, in the *Issue updates* section of the plugin settings:
 
 | Setting | Description |
 | --- | --- |
-| Bot user | Author of the journals the plugin writes, e.g. for fixing keywords. Anonymous if not set or locked. |
+| Bot user | Author of the journals the plugin writes, e.g. for fixing keywords. Anonymous if not set or locked. Use a dedicated account, e.g. without email notifications. |
 | History notes | A note on the linked issues when a pull request is opened or ready for review, approved, gets changes requested (with the start of the review), merged (target branch and commit) or closed without merging. Once per event, also when a webhook is redelivered. Approvals and change requests need the GitHub event *Pull request reviews*; GitLab only sends approvals. |
 | Status when ready for review, status on merge | Set on all linked issues when a pull request is opened (not as a draft), reopened or marked ready for review, and when it is merged (after the fixing keywords). Only if the issue's workflow allows the bot user that change, otherwise the issue keeps its status and only gets the note. Don't make the bot user an administrator: administrators may make every transition of any role. |
 

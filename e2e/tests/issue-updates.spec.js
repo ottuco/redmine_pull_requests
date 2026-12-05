@@ -62,16 +62,19 @@ test.describe('history notes', () => {
       await review(changes)
       await review({ id: number * 10 + 3, state: 'approved' })
 
-      const merged = pullRequestPayload('closed', { ...options, state: 'closed', merged: true, mergeCommitSha: SHA })
+      // branch names don't run macros either
+      const merged = pullRequestPayload('closed', { ...options, base: 'release/{{toc}}', state: 'closed', merged: true, mergeCommitSha: SHA })
       await sendWebhook(request, merged)
       await sendWebhook(request, merged)
+      // a late "opened" delivery doesn't make the merged pull request ready again
+      await sendWebhook(request, pullRequestPayload('opened', options))
 
       const journals = await getJournals(request, issue.id)
       expect(journals.map((journal) => journal.notes)).toEqual([
         `${reference} is ready for review: https://github.com/acme/web/pull/${number}`,
         `sidney requested changes on ${reference}.\n\n> Please rename {!{{toc}}}\n> ${'x'.repeat(300 - 24)}…`,
         `monalisa approved ${reference}.`,
-        `${reference} was merged into main (01234567).`,
+        `${reference} was merged into release/!{{toc}} (01234567).`,
       ])
       for (const journal of journals) expect(journal.user.name).toBe('Robo Tester')
     })
@@ -154,6 +157,9 @@ test.describe('status sync', () => {
       // the fixing keyword resolves, then the merge status applies to all linked issues
       const merged = await sendWebhook(request, pullRequestPayload('closed', { ...options, state: 'closed', merged: true, mergeCommitSha: SHA }))
       expect(await merged.json()).toMatchObject({ fixed_issues: [fixed.id], updated_issues: [referenced.id, fixed.id] })
+      for (const issue of [referenced, fixed]) expect((await getIssue(request, issue.id)).status.name).toBe('Closed')
+      // a late "opened" delivery doesn't move the issues back
+      await sendWebhook(request, pullRequestPayload('opened', options))
       for (const issue of [referenced, fixed]) expect((await getIssue(request, issue.id)).status.name).toBe('Closed')
       expect((await getJournals(request, fixed.id)).map((journal) => journal.notes)).toEqual([
         `acme/web#${number} is ready for review: https://github.com/acme/web/pull/${number}`,

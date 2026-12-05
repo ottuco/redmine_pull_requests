@@ -59,7 +59,9 @@ export async function createIssue(request, { project = 'acme', subject, descript
 export async function setIssueStatus(request, id, status) {
   const headers = { 'X-Redmine-API-Key': ADMIN_API_KEY }
   const { issue_statuses: statuses } = await (await request.get('/issue_statuses.json', { headers })).json()
-  const response = await request.put(`/issues/${id}.json`, { headers, data: { issue: { status_id: statuses.find((s) => s.name === status).id } } })
+  const found = statuses.find((s) => s.name === status)
+  if (!found) throw new Error(`no issue status named ${status}`)
+  const response = await request.put(`/issues/${id}.json`, { headers, data: { issue: { status_id: found.id } } })
   expect(response.ok()).toBeTruthy()
 }
 
@@ -147,7 +149,7 @@ export function mergeRequestPayload(action, { project = 'acme/platform/web', iid
   }
 }
 
-export function pullRequestPayload(action, { repo = 'acme/web', number, title, body = '', branch = 'feature/x', merged = false, state = 'open', draft = false, mergeCommitSha } = {}) {
+export function pullRequestPayload(action, { repo = 'acme/web', number, title, body = '', branch = 'feature/x', base = 'main', merged = false, state = 'open', draft = false, mergeCommitSha } = {}) {
   const now = new Date().toISOString()
   return {
     action,
@@ -169,7 +171,7 @@ export function pullRequestPayload(action, { repo = 'acme/web', number, title, b
       ...(mergeCommitSha ? { merge_commit_sha: mergeCommitSha } : {}),
       closed_at: state === 'closed' ? now : null,
       head: { ref: branch, sha: `${repo.replace('/', '-')}-${number}-sha` },
-      base: { ref: 'main', repo: { full_name: repo } },
+      base: { ref: base, repo: { full_name: repo } },
       commits: 2,
       additions: 25,
       deletions: 4,
