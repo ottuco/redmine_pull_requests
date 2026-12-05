@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.2.0-ottu.1
+
+Build of the ottuco fork: 1.1.1 plus the changes proposed upstream in aarondpn/redmine_pull_requests#10. Run `redmine:plugins:migrate` (new table `pull_request_activities`).
 
 - Bot user setting: the user that authors the journals of the plugin (fixing keywords), instead of Anonymous
 - History notes setting: a note on the linked issues when a pull request is opened or ready for review, approved, gets changes requested, merged or closed without merging, once per event
