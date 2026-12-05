@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0-ottu.2
+
+Build of the ottuco fork with the review follow-ups of the upstream pull requests:
+
+- History notes and status changes are recorded per issue: an issue that could not be updated is tried again on the next delivery
+- A late "opened" delivery for a merged or closed pull request changes nothing
+- Branch names and logins in notes don't run Redmine macros
+- A locked bot user falls back to Anonymous (now tested)
+
 ## 1.2.0-ottu.1
 
 Build of the ottuco fork: 1.1.1 plus the changes proposed upstream in aarondpn/redmine_pull_requests#10. Run `redmine:plugins:migrate` (new table `pull_request_activities`).
