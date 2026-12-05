@@ -5,3 +5,5 @@
 /docs export-ignore
 /e2e export-ignore
 /renovate.json export-ignore
+/.claude export-ignore
+/AGENTS.md export-ignore
